@@ -636,7 +636,6 @@ const doAddCat = function(){
 
 // ── RENDER TX ITEM ────────────────────────────────────
 function txItem(tx){
-  // Escaping string ID safely for event handler
   return `<div class="tx-item">
     <div class="tx-icon ${tx.type}">${catIcon(tx.cat)}</div>
     <div class="tx-body">
@@ -646,11 +645,10 @@ function txItem(tx){
     </div>
     <div class="tx-right">
       <div class="tx-amount ${tx.type}">${tx.type==='in'?'+':'-'}${fmt(tx.amount)}</div>
-      <button class="tx-del data-id="${tx.id}">🗑</button>
+      <button class="tx-del" data-id="${tx.id}">🗑</button>
     </div>
   </div>`;
 }
-
 // ── RENDER ALL ────────────────────────────────────────
 function renderAll(){ renderSummary(); renderWeek(); renderRecent(); renderHistory(); renderReport(); $('expCount').textContent=filtered(expFilter).length+' transaksi'; renderProfileStats(); }
 
@@ -714,12 +712,19 @@ function renderProfileStats(){
 function bindDeleteButtons() {
   document.querySelectorAll('.tx-del').forEach(btn => {
     btn.onclick = (e) => {
-      const id = e.target.getAttribute('data-id') || e.target.closest('.tx-del').getAttribute('data-id');
-      doDelTx(id);
+      e.preventDefault();
+      const targetBtn = e.target.classList.contains('tx-del') ? e.target : e.target.closest('.tx-del');
+      if (targetBtn) {
+        const id = targetBtn.getAttribute('data-id');
+        if (id) {
+          doDelTx(id);
+        } else {
+          showToast('Error: ID transaksi tidak ditemukan!', true);
+        }
+      }
     };
   });
 }
-
 // ── EXPORT ────────────────────────────────────────────
 function expData(){ return filtered(expFilter).map(t=>({Tanggal:t.date,Tipe:t.type==='in'?'Pemasukan':'Pengeluaran',Kategori:t.cat,Keterangan:t.note,Jumlah:t.amount,'Jumlah (Rp)':fmt(t.amount)})); }
 
